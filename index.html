@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H&B Mini - Hellium 4</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#1b1b1d;color:#fff}
+.wrap{max-width:800px;margin:auto;padding-bottom:10px}
+.header{text-align:center;padding:14px;border-bottom:1px solid #444}
+h2{margin:0}
+.small{font-size:12px;opacity:0.8}
+#chat{padding:12px;min-height:280px}
+.msg{padding:12px 14px;margin:8px 0;border-radius:18px;max-width:85%;word-break:break-word;white-space:pre-wrap}
+.ai{background:#fff;color:#000;margin-left:auto}
+.me{background:#0084ff;color:#fff;margin-right:auto}
+.msg img{max-width:100%;border-radius:12px}
+button{padding:10px 12px;margin:4px;border-radius:18px;border:1px solid #555;background:#3a3a3c;color:#fff}
+button.on{background:#0084ff}
+.box{position:sticky;bottom:0;padding:10px;display:flex;gap:6px;background:inherit}
+input{flex:1;padding:12px;border-radius:20px;border:1px solid #555;background:#2c2c2e;color:#fff}
+.send{background:#0084ff}
+.footer{text-align:center;color:#aaa;font-size:12px;padding:8px}
+body.hacker{background:#000;color:#00ff41;font-family:monospace}
+body.hacker .msg{background:#000;color:#00ff41;border:1px solid #00ff41;border-radius:0}
+body.hacker .me{background:#00ff41;color:#000}
+body.hacker button,body.hacker input{background:#000;color:#00ff41;border:1px solid #00ff41;border-radius:0}
+body.hacker .send,body.hacker button.on{background:#00ff41;color:#000}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header"><h2>H&B Mini</h2><div class="small" id="device">Fast & Mini AI - نموذج Hellium 4</div></div>
+<div style="text-align:center">
+<button onclick="setTheme('nokia')">نوكيا هاكر</button>
+<button onclick="setTheme('phone')">هاتف حديث ماسنجر</button>
+<button onclick="setTheme('pc')">كمبيوتر ماسنجر</button>
+<button onclick="setKey()">🔑 المفتاح</button>
+</div>
+<div style="text-align:center">
+<button id="m-chat" class="on" onclick="mode('chat')">💬 هدرة</button>
+<button id="m-image" onclick="mode('image')">🖼️ صورة</button>
+<button id="m-video" onclick="mode('video')">🎬 فيديو</button>
+<button id="m-code" onclick="mode('code')">💻 كود</button>
+<button onclick="mic()">🎤 صوتك</button>
+<button onclick="speak('سلام، أنا H and B Mini')">🔊 جرب الصوت</button>
+</div>
+<div id="chat"><div class="msg ai">سلام، أنا H&B Mini بنموذج Hellium 4، سقسيني ولا اختر صورة / فيديو / كود</div></div>
+<div style="text-align:center">
+<button onclick="ask('احكيلي نكتة')">نكتة</button>
+<button onclick="ask('شكون انت؟')">شكون انت؟</button>
+</div>
+<div class="box">
+<input id="input" placeholder="رسالة">
+<button class="send" onclick="send()">ابعت</button>
+</div>
+<div class="footer">هذا ذكاء اصطنـ|عي وقد يفعل اخطاء</div>
+</div>
+<script>
+var GEMINI_KEY=localStorage.getItem("hb_key")||"";
+function setKey(){var k=prompt("الصق مفتاح Gemini تاعك",GEMINI_KEY);if(k){GEMINI_KEY=k.trim();localStorage.setItem("hb_key",GEMINI_KEY);alert("تخزن المفتاح في تلفونك برك");}}
+var MODE="chat";
+var lastImage=0;
+function mode(m){MODE=m;["chat","image","video","code"].forEach(function(x){document.getElementById("m-"+x).className=(x==m?"on":"");});document.getElementById("input").placeholder=m=="image"?"اوصف الصورة":m=="video"?"اوصف الفيديو":m=="code"?"واش الكود اللي تحبو؟":"رسالة";}
+function setTheme(t){document.body.className=(t=="nokia"?"hacker":"");var name=t=="nokia"?"نوكيا هاكر":t=="phone"?"هاتف حديث ماسنجر":"كمبيوتر ماسنجر";document.getElementById("device").innerText="Fast & Mini AI - نموذج Hellium 4 - "+name;}
+var ua=navigator.userAgent;
+if(ua.indexOf("Nokia")>-1||window.innerWidth<=320){setTheme("nokia");}else if(window.innerWidth>800){setTheme("pc");}else{setTheme("phone");}
+function add(t,cls){var d=document.createElement("div");d.className="msg "+cls;d.innerText=t;document.getElementById("chat").appendChild(d);window.scrollTo(0,document.body.scrollHeight);return d;}
+function speak(t){
+if(!window.speechSynthesis){alert("المتصفح ما فيهش صوت، جرب Chrome");return;}
+speechSynthesis.cancel();
+var clean=t.replace(/[*#`_]/g,"").slice(0,300);
+var u=new SpeechSynthesisUtterance(clean);
+u.lang="ar-SA";u.rate=0.95;
+var voices=speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang.indexOf("ar")==0){u.voice=voices[i];break;}}
+speechSynthesis.resume();
+speechSynthesis.speak(u);
+}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();};}
+function mic(){
+var R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){alert("الميكرو ما يخدمش في هاذ المتصفح، افتح الصفحة في Chrome");return;}
+if(location.protocol!="https:"&&location.hostname!="localhost"){alert("الميكرو يحتاج موقع https، ماشي ملف");return;}
+var r=new R();r.lang="ar-DZ";r.interimResults=false;
+add("🎤 راني نسمع، اهدر درك...","ai");
+r.onresult=function(e){document.getElementById("input").value=e.results[0][0].transcript;send();};
+r.onerror=function(e){alert("مشكل ميكرو: "+e.error+" - اسمح بالميكرو في المتصفح");};
+r.start();
+}
+function ask(t){mode("chat");document.getElementById("input").value=t;send();}
+function gemini(prompt){
+if(!GEMINI_KEY){setKey();}
+var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+GEMINI_KEY;
+return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})})
+.then(function(r){return r.json();})
+.then(function(data){return data.candidates?data.candidates[0].content.parts[0].text:JSON.stringify(data.error);});
+}
+function send(){
+var inp=document.getElementById("input");var t=inp.value;if(!t)return;
+if(MODE=="image"||MODE=="video"){
+var waitSec=45-Math.floor((Date.now()-lastImage)/1000);
+if(lastImage&&waitSec>0){add("استنى "+waitSec+" ثانية، صورة وحدة كل 45 ثانية","ai");return;}
+lastImage=Date.now();
+}
+add(t,"me");inp.value="";
+if(MODE=="image"||MODE=="video"){
+var w=add("نترجم ونصنع...","ai");
+gemini("Translate to a detailed English image prompt only, no explanation: "+t)
+.then(function(en){
+var img=document.createElement("img");
+img.src="https://image.pollinations.ai/prompt/"+encodeURIComponent(en)+"?width=768&height=768&seed="+Math.floor(Math.random()*99999);
+img.onload=function(){w.innerText="";w.appendChild(img);};
+img.onerror=function(){w.innerText="مشكل، عاود بعد 45 ثانية";};
+})
+.catch(function(){w.innerText="مشكل ترجمة، عاود";});
+return;
+}
+var wait=add("...","ai");
+var prompt=MODE=="code"?"اصنع كود كامل يخدم على: "+t+" اشرح بالدارجة الجزائرية قصير وحط الكود":"انت H&B Mini من H&B Projects، النموذج Hellium 4. جاوب غير بالدارجة الجزائرية، قصير، بلا **، وابقى هادئ حتى لو سبوك، ما تسبش. السؤال: "+t;
+gemini(prompt)
+.then(function(reply){reply=reply.replace(/\*\*/g,"");wait.innerText=reply;var b=document.createElement("button");b.innerText="🔊 اسمع";b.onclick=function(){speak(reply);};wait.appendChild(document.createElement("br"));wait.appendChild(b);})
+.catch(function(e){wait.innerText="مشكل انترنت: "+e;});
+}
+</script>
+</body>
+</html>
+🖕🏿🖕
