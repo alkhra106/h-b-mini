@@ -91,11 +91,9 @@ r.start();
 }
 function ask(t){mode("chat");document.getElementById("input").value=t;send();}
 function gemini(prompt){
-if(!GEMINI_KEY){setKey();}
-var url="https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+GEMINI_KEY;
-return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})})
+return fetch("https://yellow-lake-776c.anaallh749.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt:prompt})})
 .then(function(r){return r.json();})
-.then(function(data){return data.candidates?data.candidates[0].content.parts[0].text:JSON.stringify(data.error);});
+.then(function(data){return data.text||JSON.stringify(data.error);});
 }
 function send(){
 var inp=document.getElementById("input");var t=inp.value;if(!t)return;
